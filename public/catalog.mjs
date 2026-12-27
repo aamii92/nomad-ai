@@ -1,16 +1,10 @@
-export const regions = ["Архангай", "Өвөрхангай", "Хөвсгөл"];
-export const interests = { all: "Бүгд", food: "Цагаан идээ", craft: "Гар урлал", life: "Нүүдлийн ахуй" };
-export const experiences = [
-  {id:"ark-dairy", region:"Архангай", title:"Цагаан идээний өдөр", host:"Сүүний аж ахуйн жишээ өрх", type:"food", indoor:true, detail:"Сүү боловсруулах, ааруул хийх талаар өрхийн эзнээс суралцах."},
-  {id:"ark-ger", region:"Архангай", title:"Монгол гэрийн бүтэц", host:"Нүүдлийн ахуйн жишээ өрх", type:"life", indoor:true, detail:"Гэрийн эд анги, угсрах арга, гэрийн ёс заншилтай танилцах."},
-  {id:"ark-pasture", region:"Архангай", title:"Бэлчээрийн ажиглалт", host:"Малчин жишээ өрх", type:"life", indoor:false, detail:"Өрхийн зөвшөөрөлтэйгөөр бэлчээр, малын өдөр тутмын ахуйг ажиглах."},
-  {id:"uv-felt", region:"Өвөрхангай", title:"Эсгий урлал", host:"Гар урлалын жишээ өрх", type:"craft", indoor:true, detail:"Ноос, эсгийтэй ажиллах энгийн аргыг сурч, эзний бүтээлтэй танилцах."},
-  {id:"uv-ger", region:"Өвөрхангай", title:"Гэрт зочлох ёс", host:"Нүүдлийн ахуйн жишээ өрх", type:"life", indoor:true, detail:"Мэндлэх, цай барих, гэр доторх хүндэтгэлийн дэгийг ярилцах."},
-  {id:"uv-steppe", region:"Өвөрхангай", title:"Тал нутгийн танин мэдэхүй", host:"Малчин жишээ өрх", type:"life", indoor:false, detail:"Өрхийн хөтөчтэйгөөр мал аж ахуйн улирлын онцлогийг ажиглах."},
-  {id:"kh-story", region:"Хөвсгөл", title:"Үе дамжсан түүх", host:"Өв соёлын жишээ өрх", type:"life", indoor:true, detail:"Өв тээгчийн зөвшөөрөлтэй ахуй, нутаг усны тухай түүх сонсох."},
-  {id:"kh-craft", region:"Хөвсгөл", title:"Ноосон гар урлал", host:"Гар урлалын жишээ өрх", type:"craft", indoor:true, detail:"Ноосон материал, ахуйн хэрэглээний талаар суралцах."},
-  {id:"kh-dairy", region:"Хөвсгөл", title:"Уламжлалт сүүн идээ", host:"Малчин жишээ өрх", type:"food", indoor:true, detail:"Цагаан идээний төрөл, улирлын бэлтгэлтэй танилцах."},
-];
+import {provinceData} from "./provinces.mjs";
+export const regions = provinceData.map(p=>p[0]);
+export const provinces = provinceData.map(([name,en,lat,lon,theme,themeEn])=>({name,en,lat,lon,theme,themeEn}));
+export const regionName = (name,lang="mn")=>lang==="en"?(provinces.find(p=>p.name===name)?.en||name):name;
+export const interests = { all: "Бүгд", food: "Хоол, цагаан идээ", craft: "Гар урлал", life: "Ахуй, өв соёл" };
+export const interestsEn = {all:"All interests",food:"Food & dairy",craft:"Crafts",life:"Life & heritage"};
+export const experiences = provinceData.flatMap(([region, en, lat, lon, theme, themeEn, activities])=>activities.map(([id,type,indoor,title,titleEn,detail,detailEn])=>({id,region,title,titleEn,host:"Нутгийн өрх / өв тээгчтэй тохиролцох",hostEn:"Arrange with a local host or heritage bearer",type,indoor,detail,detailEn})));
 export const knowledge = [
   {title:"Монгол гэрийн ёс", type:"life", text:"Айлд орохдоо эзний урилгыг хүлээж, мэндчилж, суух газраа асуугаарай. Гэрийн ёс өрх, нутаг бүрд ялгаатай байж болно."},
   {title:"Цагаан идээний уламжлал", type:"food", text:"Сүүг боловсруулж ааруул, өрөм, тараг зэрэг бүтээгдэхүүн хийдэг. Арга барил нь айл болон улирлаас хамааран өөр өөр."},
@@ -19,8 +13,9 @@ export const knowledge = [
   {title:"Байгаль шинжих уламжлал", type:"life", text:"Үүл, салхи, малын зан төлөвийг ажиглан уламжлалт мэдлэгээ ашигладаг. Энэ нь орчин үеийн баталгаажсан цаг уурын таамаглал биш."},
 ];
 export function filterExperiences(region="all", type="all", query="") {
-  const q = query.trim().toLocaleLowerCase("mn");
-  return experiences.filter(e => (region==="all" || e.region===region) && (type==="all" || e.type===type) && (!q || [e.title,e.region,e.detail,e.host].join(" ").toLocaleLowerCase("mn").includes(q)));
+  const normalize=text=>text.normalize("NFD").replace(/\p{M}/gu,"").toLocaleLowerCase("mn");
+  const q = normalize(query.trim());
+  return experiences.filter(e => (region==="all" || e.region===region) && (type==="all" || e.type===type) && (!q || normalize([e.title,e.titleEn,e.region,regionName(e.region,"en"),e.detail,e.detailEn,e.host,e.hostEn].join(" ")).includes(q)));
 }
 export function candidatesFor({region, interest, conditions}) {
   return filterExperiences(region).filter(e => conditions !== "caution" || e.indoor)
