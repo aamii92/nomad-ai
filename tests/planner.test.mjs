@@ -1,10 +1,39 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {experiences,filterExperiences,makePlan,candidatesFor} from "../public/catalog.mjs";
+import {regions,provinces,regionName,experiences,filterExperiences,makePlan,candidatesFor} from "../public/catalog.mjs";
 import {validateInput,rankPlan} from "../lib/planner.mjs";
 import handler from "../api/nomad-plan.js";
 const input={region:"Архангай",days:3,interest:"food",conditions:"normal"};
-test("9 activities, area and category search",()=>{assert.equal(experiences.length,9);assert.equal(filterExperiences("Архангай").length,3);assert.equal(filterExperiences("all","craft").length,2);assert.equal(filterExperiences("all","all","ааруул")[0].id,"ark-dairy");assert.equal(filterExperiences("all","all","xyz").length,0);});
+test("21 provinces and 63 uniquely identified bilingual experiences",()=>{
+  assert.equal(regions.length,21);assert.equal(new Set(regions).size,21);
+  assert.equal(experiences.length,63);assert.equal(new Set(experiences.map(e=>e.id)).size,63);
+  for(const province of provinces){
+    assert.ok(province.en&&province.theme&&province.themeEn);
+    assert.ok(province.lat>=41&&province.lat<=53&&province.lon>=87&&province.lon<=120);
+    const activities=filterExperiences(province.name);assert.equal(activities.length,3);
+    assert.ok(activities.every(e=>e.title&&e.titleEn&&e.detail&&e.detailEn));
+    assert.ok(activities.some(e=>e.indoor));
+    assert.equal(regionName(province.name,"en"),province.en);
+  }
+});
+test("category, Mongolian and English search",()=>{
+  assert.equal(filterExperiences("Архангай").length,3);
+  assert.ok(filterExperiences("all","craft").every(e=>e.type==="craft"));
+  assert.equal(filterExperiences("all","all","ааруул")[0].id,"ark-dairy");
+  assert.equal(filterExperiences("Баян-Өлгий","all","embroidery")[0].id,"bo-embroidery");
+  assert.equal(filterExperiences("all","all","Bayan-Ölgii").length,3);
+  assert.equal(filterExperiences("all","all","Bayan-Olgii").length,3);
+  assert.equal(filterExperiences("all","all","xyz").length,0);
+});
+test("all 21 provinces support all interests, lengths and conditions",async()=>{
+  for(const region of regions)for(const interest of ["all","food","craft","life"])for(const days of [1,2,3])for(const conditions of ["normal","unknown","caution"]){
+    const input={region,interest,days,conditions};assert.deepEqual(validateInput(input),input);
+    const result=makePlan(input);assert.equal(result.length,days);
+    assert.ok(result.filter(Boolean).every(e=>e.region===region&&(conditions!=="caution"||e.indoor)));
+    if(conditions!=="caution")assert.ok(result.every(Boolean));
+  }
+  for(const region of regions){const res=await rankPlan({region,days:3,interest:"all",conditions:"normal"},{},()=>assert.fail());assert.equal(res.ids.length,3);}
+});
 test("plan matches preferred interest and region",()=>{const p=makePlan(input);assert.equal(p[0].id,"ark-dairy");assert.equal(p.length,3);assert.ok(p.every(e=>e.region==="Архангай"));});
 test("caution excludes outdoors and leaves an unplanned day",()=>{const p=makePlan({...input,conditions:"caution"},["ark-pasture","uv-felt","ark-ger","ark-ger"]);assert.equal(p[0].id,"ark-ger");assert.ok(p[1].indoor);assert.equal(p[2],null);});
 test("unknown conditions prioritize inside between equal interests",()=>{assert.deepEqual(candidatesFor({...input,interest:"life",conditions:"unknown"}).map(e=>e.id),["ark-ger","ark-pasture","ark-dairy"]);});
