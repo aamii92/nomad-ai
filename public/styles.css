@@ -25,3 +25,5 @@ footer{background:#eceee4;border-top:1px solid var(--line);color:#46604b}.footer
 .province-map{min-width:740px}.map-pin::before{content:attr(data-label);position:absolute;left:50%;top:23px;transform:translateX(-50%);font-size:10px;font-weight:720;line-height:1.2;color:#2b4e37;white-space:nowrap;pointer-events:none;text-shadow:0 1px 2px #f7faf1,0 -1px 2px #f7faf1}.map-pin[data-province="Булган"]::before{left:auto;right:22px;top:6px;transform:none}.map-pin[data-province="Орхон"]::before{top:-10px}.map-pin[data-province="Дархан-Уул"]::before{left:auto;right:15px;top:-10px;transform:none}.map-pin[data-province="Сэлэнгэ"]::before{left:22px;top:5px;transform:none}.map-pin:hover::before,.map-pin:focus-visible::before,.map-pin[aria-pressed=true]::before{background:var(--forest);color:#fff;border-radius:4px;padding:2px 4px;text-shadow:none;font-size:11px}
 
 .map-swipe{display:none;margin-top:8px;font-size:12px;color:var(--muted)}@media(max-width:800px){.map-swipe{display:block}}
+
+.brand .brand-mark{display:block;object-fit:contain;background:transparent;border-radius:12px;flex-shrink:0}.brand strong{letter-spacing:-.04em}.brand-accent{color:#8d6535}

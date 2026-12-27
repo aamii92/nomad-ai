@@ -20,4 +20,4 @@ const server=http.createServer(async(req,res)=>{
     res.writeHead(200,{"Content-Type":types[extname(path)]||"application/octet-stream","Cache-Control":"no-cache"});res.end(data);
   }catch{res.writeHead(404);res.end("Not found");}
 });
-server.listen(port,"127.0.0.1",()=>console.log("Polaris Nomad: http://127.0.0.1:"+port));
+server.listen(port,"127.0.0.1",()=>console.log("Nexus AI: http://127.0.0.1:"+port));

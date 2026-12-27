@@ -2,14 +2,14 @@
 <html lang="mn">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#244b38"><meta name="description" content="Малчин өрхийн ахуй, өв соёлтой танилцаж, хариуцлагатай аяллаа төлөвлөөрэй.">
-<title>Polaris Nomad AI — Нүүдлийн соёлын аялал</title>
+<meta name="application-name" content="Nexus AI"><meta name="apple-mobile-web-app-title" content="Nexus AI"><meta property="og:title" content="Nexus AI"><meta name="theme-color" content="#244b38"><meta name="description" content="Малчин өрхийн ахуй, өв соёлтой танилцаж, хариуцлагатай аяллаа төлөвлөөрэй.">
+<title>Nexus AI — Нүүдлийн соёлын аялал</title>
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <a class="skip" href="#experiences">Үндсэн агуулга руу очих</a>
 <header class="header"><div class="header-inner">
-<a class="brand" href="/" aria-label="Polaris Nomad нүүр"><span class="brand-mark" aria-hidden="true">✳</span><span><strong>polaris<span class="brand-accent">.</span>nomad</strong><small>Нүүдлийн соёлын аялал</small></span></a>
+<a class="brand" href="/" aria-label="Nexus AI нүүр"><img class="brand-mark" src="/icons/icon-192.png" alt="" width="43" height="43"><span><strong>Nexus <span class="brand-accent">AI</span></strong><small>Нүүдлийн соёлын аялал</small></span></a>
 <nav aria-label="Үндсэн цэс"><a href="#experiences">Аяллууд</a><a href="#knowledge">Өв соёл</a><a href="#planner">AI төлөвлөгч</a></nav>
 <div class="header-controls"><button type="button" class="language" id="language" aria-label="English">EN</button><a class="header-action" href="#saved-trips">♡ <span>Хадгалсан</span> <span id="favorite-count" class="count" hidden></span></a></div>
 </div></header>
@@ -36,7 +36,7 @@
 <details class="accordion" id="host-form"><summary><span>Малчин өрхийн аяллын санал бүртгэх</span><small>Ноорог · нийтэд илгээхгүй</small></summary><form id="host"><div class="form-grid"><label>Аймаг<select name="region" required></select></label><label>Аяллын нэр<input name="title" required maxlength="80" placeholder="Жишээ: Ааруул хийх"></label><label>Үйл ажиллагаа<select name="type" required></select></label></div><label>Тайлбар<textarea name="detail" required maxlength="300" rows="3"></textarea></label><label class="check"><input type="checkbox" required> Энэ мэдээллийг өөрийн зөвшөөрлөөр ноорог болгон хадгална.</label><button class="btn solid">Ноорог хадгалах</button><p class="status" id="host-status" role="status"></p></form><div id="host-drafts"></div></details>
 </section>
 <section id="planner" class="planner-section"><div class="container planner-layout">
-<div class="planner-intro"><p class="section-label">✳ POLARIS NOMAD AI</p><h2>Таны аяллын<br>ухаалаг туслах.</h2><p>Хаашаа, хэд хоног явах, юу сонирхож байгаагаа сонгоход аяллын жишээ хөтөлбөрийг санал болгоно.</p><div class="planner-tip"><strong>Байгальд ээлтэй сонголт</strong><p>Анхаарах шаардлагатай нөхцөлд гадаах үйл ажиллагааг хасаж санал болгоно.</p></div></div>
+<div class="planner-intro"><p class="section-label">✳ NEXUS AI</p><h2>Таны аяллын<br>ухаалаг туслах.</h2><p>Хаашаа, хэд хоног явах, юу сонирхож байгаагаа сонгоход аяллын жишээ хөтөлбөрийг санал болгоно.</p><div class="planner-tip"><strong>Байгальд ээлтэй сонголт</strong><p>Анхаарах шаардлагатай нөхцөлд гадаах үйл ажиллагааг хасаж санал болгоно.</p></div></div>
 <div class="planner-card"><h3>Аялал төлөвлөх</h3><form id="plan"><div class="form-grid two"><label>Аймаг<select name="region" required></select></label><label>Хоног<select name="days"><option>1</option><option>2</option><option selected>3</option></select></label><label>Сонирхол<select name="interest"></select></label><label>Нөхцөл (өөрийн үнэлгээ)<select name="conditions"><option value="unknown">Тодорхойгүй</option><option value="normal">Хэвийн</option><option value="caution">Анхаарах шаардлагатай</option></select></label></div><p class="note">Шинэ цаг агаар, гангийн нөхцөл автоматаар шалгагдаагүй. Аяллын өмнө албан ёсны мэдээ, замын байдал, өрхийн зөвшөөрлийг шалгаарай.</p><button class="btn solid wide" id="generate">✳ Төлөвлөгөө гаргах</button><p class="status" id="plan-status" role="status"></p></form><div id="plan-result" aria-live="polite"></div><button id="save-plan" class="btn outline" hidden>Төлөвлөгөөг офлайн хадгалах</button><div id="stored-plan"></div></div>
 </div></section>
 <section id="knowledge" class="container section"><div class="section-head"><div><p class="section-label">ҮЕ ДАМЖСАН ӨВ</p><h2>Нүүдэлчдийн мэдлэгийн сан</h2><p>Ахуй, ёс заншил, байгальтай харилцах уламжлалт мэдлэг.</p></div><label class="knowledge-search">Өв соёл хайх<input id="knowledge-search" type="search" placeholder="Улирал, ноос, ёс…"></label></div>
@@ -44,6 +44,6 @@
 <details class="accordion"><summary><span>Өв соёлын мэдлэг, түүх нэмэх</span><small>Зөвшөөрөлтэй ноорог</small></summary><form id="story"><label>Гарчиг<input name="title" maxlength="80" required></label><label>Мэдлэг, түүх<textarea name="text" maxlength="1000" rows="4" required></textarea></label><label class="check"><input type="checkbox" required> Өөрийн эсвэл өв тээгчийн зөвшөөрөлтэй мэдээлэл бөгөөд нийтэд шууд түгээхгүй.</label><button class="btn solid">Ноорог хадгалах</button><p class="status" id="story-status" role="status"></p></form><div id="story-drafts"></div></details>
 </section>
 </main>
-<footer><div class="container footer-inner"><div><strong>polaris.nomad</strong><p>Нүүдлийн соёлыг хүндэтгэж, орон нутгийг дэмжинэ.</p></div><div><a href="#experiences">Аяллууд</a><a href="#planner">AI төлөвлөгч</a><a href="#knowledge">Өв соёл</a></div><button id="install" class="btn outline" hidden>Апп суулгах</button></div><div class="container footer-bottom">Polaris Nomad AI · Нийгмийн инновацийн уралдаан 2026 · Туршилтын MVP</div></footer>
+<footer><div class="container footer-inner"><div><strong>Nexus AI</strong><p>Нүүдлийн соёлыг хүндэтгэж, орон нутгийг дэмжинэ.</p></div><div><a href="#experiences">Аяллууд</a><a href="#planner">AI төлөвлөгч</a><a href="#knowledge">Өв соёл</a></div><button id="install" class="btn outline" hidden>Апп суулгах</button></div><div class="container footer-bottom">Nexus AI · Нийгмийн инновацийн уралдаан 2026 · Туршилтын MVP</div></footer>
 <script type="module" src="/app.mjs"></script>
 </body></html>

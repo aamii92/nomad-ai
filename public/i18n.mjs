@@ -38,7 +38,7 @@ const pairs = [
 ["Өв соёлын мэдлэг, түүх нэмэх","Add heritage knowledge or a story"],["Зөвшөөрөлтэй ноорог","Consent-based draft"],["Гарчиг","Title"],["Мэдлэг, түүх","Knowledge or story"],
 ["Өөрийн эсвэл өв тээгчийн зөвшөөрөлтэй мэдээлэл бөгөөд нийтэд шууд түгээхгүй.","I own this information or have the heritage bearer's permission; it will not be published."],
 ["Нүүдлийн соёлыг хүндэтгэж, орон нутгийг дэмжинэ.","Respect nomadic culture and support local communities."],["Апп суулгах","Install app"],
-["Polaris Nomad AI · Нийгмийн инновацийн уралдаан 2026 · Туршилтын MVP","Polaris Nomad AI · Social Innovation Challenge 2026 · MVP"],
+["Nexus AI · Нийгмийн инновацийн уралдаан 2026 · Туршилтын MVP","Nexus AI · Social Innovation Challenge 2026 · MVP"],
 ["Жишээ","Sample"],["✓ Хадгалсан","✓ Saved"],["♡ Хадгалах","♡ Save"],["Дотор үйл ажиллагаа","Indoor activity"],["Гадаа үйл ажиллагаа","Outdoor activity"],
 ["Төхөөрөмжид хадгалах боломжгүй байна.","Unable to save on this device."],["Тохирох жишээ аялал олдсонгүй. Өөр шүүлт сонгоорой.","No matching experiences. Try changing the filters."],
 ["хадгалсан жагсаалтаас хасах","remove from saved"],["хадгалах","save"],["Тохирох мэдлэг олдсонгүй.","No matching knowledge entries."],
@@ -49,7 +49,7 @@ const pairs = [
 ["Онлайн","Online"],["Офлайн · хадгалсан мэдээлэл","Offline · cached content"],
 ["Аймаг сонгох","Choose a province"],["Газрын зураг эсвэл доорх жагсаалтаас аймаг сонгож нутгийн онцлог аяллыг үзээрэй.","Select a province on the map or in the list to find its local experiences."],
 ["Энэ аймагт аялал төлөвлөх","Plan a trip in this province"],["Бүх аймгийг үзэх","View all provinces"],["3 жишээ аялал","3 sample experiences"],
-["Polaris Nomad нүүр","Polaris Nomad home"],["Үндсэн цэс","Main menu"]
+["Nexus AI нүүр","Nexus AI home"],["Үндсэн цэс","Main menu"]
 ];
 const dictionary = new Map(pairs);
 export const translate=(text,lang)=>lang==="en"?(dictionary.get(text)||text):text;

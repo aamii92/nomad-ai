@@ -9,6 +9,7 @@ const el = (tag,text,cls) => {
   if(cls)node.className=cls;
   return node;
 };
+// Retain the original storage namespace so this rebrand preserves existing user data.
 const key = "polaris_nomad_v1_";
 function read(name,fallback){try{return JSON.parse(localStorage.getItem(key+name))??fallback;}catch{return fallback;}}
 function write(name,value){try{localStorage.setItem(key+name,JSON.stringify(value));return true;}catch{return false;}}
@@ -28,7 +29,7 @@ while(walker.nextNode()){const node=walker.currentNode;if(node.nodeValue.trim()&
 const staticAttrs=[...document.querySelectorAll("[placeholder],[aria-label]")].flatMap(node=>["placeholder","aria-label"].filter(a=>node.hasAttribute(a)).map(a=>[node,a,node.getAttribute(a)]));
 function replaceOptions(select,values){const previous=select.value;select.replaceChildren();options(select,values);if(values.some(([v])=>v===previous))select.value=previous;}
 function translateStatic(){
-  document.documentElement.lang=lang;document.title=tr("Polaris Nomad AI — Нүүдлийн соёлын аялал","Polaris Nomad AI — Nomadic cultural travel");
+  document.documentElement.lang=lang;document.title=tr("Nexus AI — Нүүдлийн соёлын аялал","Nexus AI — Nomadic cultural travel");
   for(const [node,original] of staticNodes)if(node.isConnected)node.nodeValue=original.replace(original.trim(),t(original.trim()));
   for(const [node,attr,value] of staticAttrs)if(node.isConnected)node.setAttribute(attr,t(value));
   $("language").textContent=tr("EN","MN");$("language").setAttribute("aria-label",tr("Switch to English","Монгол хэл рүү шилжих"));
