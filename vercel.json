@@ -1,0 +1,11 @@
+{
+  "framework": null,
+  "installCommand": "npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "functions": {"api/nomad-plan.js":{"maxDuration":25}},
+  "headers":[
+    {"source":"/sw.js","headers":[{"key":"Cache-Control","value":"no-cache, no-store, must-revalidate"},{"key":"Service-Worker-Allowed","value":"/"}]},
+    {"source":"/manifest.webmanifest","headers":[{"key":"Cache-Control","value":"no-cache"}]}
+  ]
+}
