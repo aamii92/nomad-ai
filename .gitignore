@@ -6,3 +6,8 @@ node_modules/
 .DS_Store
 
 public/vendor/
+
+.next/
+next-env.d.ts
+*.tsbuildinfo
+public/offline.html

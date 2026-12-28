@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 const file=path=>readFile(new URL("../public/"+path,import.meta.url));
 test("Nexus AI uses one name across HTML and both locales",async()=>{
-  const [html,app,translations]=await Promise.all(["index.html","app.mjs","i18n.mjs"].map(async p=>(await file(p)).toString()));
+  const [html,app,translations]=await Promise.all(["offline.html","app.mjs","i18n.mjs"].map(async p=>(await file(p)).toString()));
   assert.match(html,/<title>Nexus AI —/);
   assert.match(html,/<strong>Nexus <span class="brand-accent">AI<\/span><\/strong>/);
   assert.match(html,/<meta name="apple-mobile-web-app-title" content="Nexus AI">/);
@@ -19,7 +19,7 @@ test("Nexus AI PWA name, identity, local icons and cache version",async()=>{
   assert.equal(manifest.id,"/");
   assert.equal(manifest.scope,"/");
   const sw=(await file("sw.js")).toString();
-  assert.match(sw,/nomad-shell-v4/);
+  assert.match(sw,/nomad-shell-v5/);
   for(const [path,size] of [...manifest.icons.map(icon=>[icon.src.slice(1),Number(icon.sizes.split("x")[0])]),["icons/apple-touch-icon.png",180],["icons/badge-72.png",72]]){
     const image=await file(path);
     assert.equal(image.subarray(0,8).toString("hex"),"89504e470d0a1a0a");

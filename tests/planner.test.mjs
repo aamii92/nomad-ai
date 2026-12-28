@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {regions,provinces,regionName,experiences,filterExperiences,makePlan,candidatesFor} from "../public/catalog.mjs";
 import {validateInput,rankPlan} from "../lib/planner.mjs";
-import handler from "../api/nomad-plan.js";
+import handler from "../src/server/nomad-plan.mjs";
 const input={region:"Архангай",days:3,interest:"food",conditions:"normal"};
 test("21 provinces and 63 uniquely identified bilingual experiences",()=>{
   assert.equal(regions.length,21);assert.equal(new Set(regions).size,21);
@@ -49,3 +49,4 @@ test("invalid Gemini IDs, duplicates, unsupported model and service errors all f
 const request=(method="POST",body=input,headers={})=>({method,body,headers:{"content-type":"application/json",...headers}});
 const response=()=>({code:200,headers:{},value:null,status(code){this.code=code;return this;},setHeader(k,v){this.headers[k]=v;},json(value){this.value=value;return this;}});
 test("API guards cross-site, method, content type, input and size",async()=>{for(const [req,status] of [[request("GET"),405],[request("POST",input,{"sec-fetch-site":"cross-site"}),403],[request("POST",input,{"content-type":"text/plain"}),415],[request("POST",{...input,days:4}),400],[request("POST",input,{"content-length":"3000"}),413],[request("POST",{...input,extra:"a".repeat(3000)}),413]]){const res=response();await handler(req,res);assert.equal(res.code,status);assert.equal(res.headers["Cache-Control"],"no-store");}});
+

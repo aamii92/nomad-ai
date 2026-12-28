@@ -1,4 +1,4 @@
-import {rankPlan,validateInput} from "../lib/planner.mjs";
+import {rankPlan,validateInput} from "../../lib/planner.mjs";
 export default async function handler(req,res){
   res.setHeader("Cache-Control","no-store");
   if(req.method!=="POST"){res.setHeader("Allow","POST");return res.status(405).json({detail:"POST шаардлагатай."});}
@@ -13,3 +13,4 @@ export default async function handler(req,res){
     return res.status(200).json(await rankPlan(input));
   }catch{return res.status(400).json({detail:"Буруу хүсэлт."});}
 }
+

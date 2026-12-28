@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {publicAuthConfig} from "../api/auth-config.js";
+import {publicAuthConfig} from "../src/server/auth-config.mjs";
 import {userData,validPlan,cleanTrips} from "../public/account-data.mjs";
 const config={SUPABASE_URL:"https://example.supabase.co",SUPABASE_PUBLISHABLE_KEY:"sb_publishable_example"};
 test("auth endpoint exposes only valid HTTPS publishable settings",()=>{
