@@ -51,6 +51,12 @@ const pairs = [
 ["Энэ аймагт аялал төлөвлөх","Plan a trip in this province"],["Бүх аймгийг үзэх","View all provinces"],["3 жишээ аялал","3 sample experiences"],
 ["Nexus AI нүүр","Nexus AI home"],["Үндсэн цэс","Main menu"]
 ];
+pairs.push(
+["Миний аялал","My Trips"],["Нэвтрэх","Sign in"],["Хаах","Close"],["Аяллаа сонгож, хувийн бүртгэлдээ хадгалаарай.","Choose experiences and save them to your account."],
+["Google-ээр нэвтрэх","Continue with Google"],["Имэйл","Email"],["Нууц үг","Password"],["Бүртгүүлэх","Create account"],["Нэр","Name"],["Улс","Country"],["Хэл","Language"],["Профайл хадгалах","Save profile"],["Гарах","Sign out"],
+["Төлөвлөгөө хадгалах","Save plan"],
+["Аяллууд нь жишээ хөтөлбөр. Бодит захиалга авахгүй; ноорог энэ төхөөрөмжид үлдэнэ. Хувийн аяллыг хадгалахад нэвтрэх шаардлагатай.","Experiences are samples, not bookings. Drafts stay on this device. Sign in to save private trips."]
+);
 const dictionary = new Map(pairs);
 export const translate=(text,lang)=>lang==="en"?(dictionary.get(text)||text):text;
 export const knowledgeEn = [
@@ -60,3 +66,4 @@ export const knowledgeEn = [
 ["Seasonal migration","Herders choose seasonal camps according to water, grass and local conditions. Travel should not disrupt migrations or livestock."],
 ["Traditional weather observation","People observe clouds, winds and animal behavior using traditional knowledge. It is not a substitute for validated weather forecasts."]
 ];
+

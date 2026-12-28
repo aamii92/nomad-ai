@@ -19,7 +19,7 @@ test("Nexus AI PWA name, identity, local icons and cache version",async()=>{
   assert.equal(manifest.id,"/");
   assert.equal(manifest.scope,"/");
   const sw=(await file("sw.js")).toString();
-  assert.match(sw,/nomad-shell-v3/);
+  assert.match(sw,/nomad-shell-v4/);
   for(const [path,size] of [...manifest.icons.map(icon=>[icon.src.slice(1),Number(icon.sizes.split("x")[0])]),["icons/apple-touch-icon.png",180],["icons/badge-72.png",72]]){
     const image=await file(path);
     assert.equal(image.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
@@ -27,3 +27,4 @@ test("Nexus AI PWA name, identity, local icons and cache version",async()=>{
     if(size!==72)assert.ok(sw.includes("/"+path));
   }
 });
+

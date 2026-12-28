@@ -1,5 +1,6 @@
 import {regions,provinces,regionName,interests,interestsEn,experiences,knowledge,filterExperiences,candidatesFor,makePlan} from "./catalog.mjs";
 import {translate,knowledgeEn} from "./i18n.mjs";
+import {createAccount} from "./account.mjs";
 import {outline} from "./map-outline.mjs";
 
 const $ = id => document.getElementById(id);
@@ -41,6 +42,7 @@ function translateStatic(){
   replaceOptions($("host").elements.type,typeOptions.slice(1));
   replaceOptions($("plan").elements.region,regionOptions);
   replaceOptions($("plan").elements.interest,typeOptions);
+  replaceOptions($("profile-form").elements.interest,typeOptions);
 }
 let visibleLimit=9;
 const project=([lon,lat])=>[(lon-86.5)*29.5,(52.8-lat)*42];
@@ -78,7 +80,7 @@ function renderMap(){
 function renderExperiences(){
   const list=$("experience-list");
   list.replaceChildren();
-  const saved=array("favorites");
+  const saved=account.state().trips.filter(row=>row.kind==="favorite").map(row=>row.trip_key);
   const matches=filterExperiences($("region").value,$("type").value,$("search").value);
   $("result-count").textContent=tr(matches.length+" жишээ аялал · "+Math.min(visibleLimit,matches.length)+" харагдаж байна",matches.length+" sample experiences · "+Math.min(visibleLimit,matches.length)+" shown");
   for(const e of matches.slice(0,visibleLimit)){
@@ -93,14 +95,12 @@ function renderExperiences(){
     content.append(meta,el("h3",activityTitle(e)),el("p",tr(e.host,e.hostEn),"host"),el("p",activityDetail(e)));
     const active=saved.includes(e.id);
     const footer=el("div",null,"experience-footer");
-    const favorite=button(t(active?"✓ Хадгалсан":"♡ Хадгалах"),()=>{
-      const current=array("favorites");
-      const next=current.includes(e.id)?current.filter(id=>id!==e.id):[...current,e.id];
-      if(write("favorites",next)){
-        renderExperiences();
-        document.querySelector('[data-favorite="'+e.id+'"]')?.focus({preventScroll:true});
-      }else $("saved").textContent=t("Төхөөрөмжид хадгалах боломжгүй байна.");
+    const favorite=button(t(active?"✓ Хадгалсан":"♡ Хадгалах"),async()=>{
+      if(!requireAccount())return;
+      await accountAction(()=>active?account.remove("favorite",e.id):account.add("favorite",e.id),"saved");
+      document.querySelector('[data-favorite="'+e.id+'"]')?.focus({preventScroll:true});
     },"favorite");
+    favorite.disabled=account.state().busy;
     favorite.setAttribute("aria-pressed",String(active));
     favorite.setAttribute("aria-label",activityTitle(e)+" "+t(active?"хадгалсан жагсаалтаас хасах":"хадгалах"));
     favorite.dataset.favorite=e.id;
@@ -111,7 +111,7 @@ function renderExperiences(){
   $("show-more").hidden=matches.length<=visibleLimit;
   if(!list.children.length)list.append(el("p",t("Тохирох жишээ аялал олдсонгүй. Өөр шүүлт сонгоорой.")));
   const titles=experiences.filter(e=>saved.includes(e.id)).map(activityTitle);
-  $("saved").textContent=titles.length?titles.join(" · "):t("Хадгалсан аялал алга.");
+  $("saved").textContent=!account.state().user?tr("Аялал хадгалахын тулд нэвтэрнэ үү.","Sign in to save experiences and plans."):titles.length?titles.join(" · "):t("Хадгалсан аялал алга.");
   $("favorite-count").textContent=String(titles.length);
   $("favorite-count").hidden=!titles.length;
 }
@@ -189,20 +189,125 @@ $("plan").addEventListener("submit",async e=>{
   $("save-plan").hidden=false;generate.disabled=false;
 });
 function renderStored(){
-  const p=read("plan",null),root=$("stored-plan");root.replaceChildren();if(!p)return;
-  try{
+  const root=$("my-trips");root.replaceChildren();$("stored-plan").replaceChildren();
+  const state=account.state();
+  if(!state.user)return;
+  for(const item of state.trips){
     const section=el("section",null,"stored-card");
-    section.append(el("strong",t("Өмнө хадгалсан төлөвлөгөө")));const content=el("div");renderPlan(content,p);
-    section.append(content,button(t("Хадгалсан төлөвлөгөө устгах"),()=>{if(write("plan",null))renderStored();else $("plan-status").textContent=t("Устгаж чадсангүй.")}));
-    root.append(section);
-  }catch{}
+    if(item.kind==="plan")renderPlan(section,item.payload);
+    else{
+      const experience=experiences.find(e=>e.id===item.trip_key);
+      if(!experience)continue;
+      section.append(el("h3",activityTitle(experience)),el("p",rn(experience.region)+" · "+category(experience.type)));
+    }
+    const remove=button(t("Устгах"),()=>accountAction(()=>account.remove(item.kind,item.trip_key),"removed"));
+    remove.disabled=state.busy;section.append(remove);root.append(section);
+  }
 }
-$("save-plan").addEventListener("click",()=>{
-  if(plan&&write("plan",plan)){renderStored();$("plan-status").textContent=t("Төлөвлөгөөг энэ төхөөрөмжид хадгаллаа.");}
-  else $("plan-status").textContent=t("Хадгалж чадсангүй.");
+$("save-plan").addEventListener("click",async()=>{
+  if(!plan||!requireAccount())return;
+  if(await accountAction(()=>account.add("plan",crypto.randomUUID(),plan),"saved")){
+    $("plan-status").textContent=tr("Төлөвлөгөөг Миний аялал хэсэгт хадгаллаа.","Plan saved to My Trips.");
+  }
+});
+let signup=false,authPending=false,lastProfile=null,lastUser=null,accountMessage="";
+const messages={
+  verify:["Нэвтрэлтийг баталгаажуулж чадсангүй. Дахин нэвтэрнэ үү.","Could not verify your session. Please sign in again."],
+  load:["Хувийн мэдээлэл ачаалагдсангүй. Дахин оролдоно уу.","Could not load account data. Please try again."],
+  unavailable:["Бүртгэл одоогоор боломжгүй байна. Холболт болон тохиргоог шалгана уу.","Accounts are unavailable. Check your connection or configuration."],
+  offline:["Нэвтрэх болон хувийн аялал хадгалахад интернэт шаардлагатай.","Sign-in and private trip storage require internet."],
+  error:["Үйлдэл амжилтгүй. Мэдээллээ шалгаад дахин оролдоно уу.","Action failed. Check your details and try again."],
+  confirm:["Имэйлээр ирсэн баталгаажуулах холбоосыг нээнэ үү.","Open the confirmation link sent to your email."],
+  saved:["Хадгаллаа.","Saved."],removed:["Устгалаа.","Removed."],
+  signedout:["Бүртгэлээс гарлаа.","Signed out."]
+};
+function showAccountStatus(code){
+  accountMessage=code;
+  const pair=messages[code];$("account-status").textContent=pair?tr(...pair):"";
+}
+const account=createAccount({onChange:renderAccount,onStatus:showAccountStatus});
+function renderAccount(){
+  const state=account.state(),user=state.user;
+  $("account-button").textContent=user?tr("Профайл","Profile"):tr("Нэвтрэх","Sign in");
+  $("saved-login").hidden=Boolean(user);
+  $("login-pane").hidden=Boolean(user);$("profile-pane").hidden=!user;
+  $("profile-email").textContent=user?.email||"";
+  $("email-submit").textContent=signup?tr("Бүртгүүлэх","Create account"):tr("Нэвтрэх","Sign in");
+  $("auth-mode").textContent=signup?tr("Нэвтрэх","Sign in"):tr("Бүртгүүлэх","Create account");
+  $("login-form").elements.password.autocomplete=signup?"new-password":"current-password";
+  for(const control of $("login-form").elements)control.disabled=authPending||!state.configured||!navigator.onLine;
+  $("google-login").disabled=authPending||!state.configured||!navigator.onLine;
+  $("auth-mode").disabled=authPending;
+  $("logout").disabled=authPending;
+  for(const control of $("profile-form").elements)control.disabled=state.busy||authPending||!navigator.onLine;
+  if(user?.id!==lastUser||state.profile!==lastProfile){
+    const form=$("profile-form");
+    form.elements.display_name.value=state.profile?.display_name||user?.user_metadata?.full_name||"";
+    form.elements.country.value=state.profile?.country||"";
+    form.elements.language.value=state.profile?.language||lang;
+    form.elements.interest.value=state.profile?.interest||"all";
+    lastUser=user?.id;lastProfile=state.profile;
+  }
+  renderExperiences();renderStored();
+  $("save-plan").disabled=state.busy;
+}
+function openAccount(){
+  if(!$("account-dialog").open)$("account-dialog").showModal();
+  if(!navigator.onLine)showAccountStatus("offline");
+  else if(!account.state().configured)showAccountStatus("unavailable");
+  else showAccountStatus("");
+}
+function requireAccount(){
+  if(!navigator.onLine||!account.state().user){openAccount();return false;}
+  return true;
+}
+async function accountAction(fn,success){
+  try{
+    const result=await fn();
+    if(result===false)return false;
+    showAccountStatus(success);
+    $("saved").textContent=tr(...messages[success])+" · "+$("saved").textContent;
+    return true;
+  }catch{
+    showAccountStatus("error");
+    $("saved").textContent=tr(...messages.error);
+    $("plan-status").textContent=tr(...messages.error);
+    return false;
+  }
+}
+async function authAction(fn){
+  if(authPending)return;
+  authPending=true;renderAccount();showAccountStatus("");
+  try{await fn();}catch{showAccountStatus("error");}
+  finally{authPending=false;renderAccount();}
+}
+$("account-button").addEventListener("click",openAccount);
+$("saved-login").addEventListener("click",openAccount);
+$("account-close").addEventListener("click",()=>$("account-dialog").close());
+$("auth-mode").addEventListener("click",()=>{signup=!signup;$("login-form").elements.password.value="";renderAccount();showAccountStatus("");});
+$("login-form").addEventListener("submit",event=>{
+  event.preventDefault();
+  const form=event.currentTarget,{email,password}=form.elements;
+  const address=email.value.trim(),pass=password.value;
+  authAction(async()=>{
+    if(signup){if(!await account.signUp(address,pass))showAccountStatus("confirm");}
+    else await account.signIn(address,pass);
+    password.value="";
+  });
+});
+$("google-login").addEventListener("click",()=>authAction(()=>account.google()));
+$("logout").addEventListener("click",()=>authAction(async()=>{await account.signOut();showAccountStatus("signedout");}));
+$("profile-form").addEventListener("submit",async event=>{
+  event.preventDefault();if(!requireAccount())return;
+  const data=new FormData(event.currentTarget);
+  const profile=Object.fromEntries(["display_name","country","language","interest"].map(k=>[k,String(data.get(k)||"").trim()]));
+  if(await accountAction(()=>account.saveProfile(profile),"saved")){
+    if(profile.language!==lang)$("language").click();
+    $("plan").elements.interest.value=profile.interest;
+  }
 });
 function network(){$("network").textContent=t(navigator.onLine?"Онлайн":"Офлайн · хадгалсан мэдээлэл");}
-window.addEventListener("online",network);window.addEventListener("offline",network);
+window.addEventListener("online",()=>{network();if(account.state().configured)account.refresh().catch(()=>showAccountStatus("load"));else account.init();});window.addEventListener("offline",()=>{network();account.offline();showAccountStatus("offline");});
 if("serviceWorker" in navigator&&window.isSecureContext)navigator.serviceWorker.register("/sw.js",{scope:"/",updateViaCache:"none"}).catch(()=>{});
 let installPrompt=null;
 window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;$("install").hidden=false;});
@@ -211,6 +316,10 @@ window.addEventListener("appinstalled",()=>{$("install").hidden=true;installProm
 $("language").addEventListener("click",()=>{
   lang=lang==="mn"?"en":"mn";write("language",lang);translateStatic();network();renderExperiences();renderKnowledge();renderMap();renderStored();drafts("hosts","host-drafts");drafts("stories","story-drafts");
   if(plan)renderPlan($("plan-result"),plan);
+  renderAccount();showAccountStatus(accountMessage);
   for(const id of ["host-status","story-status","plan-status"])$(id).textContent="";
 });
 translateStatic();network();renderExperiences();renderKnowledge();renderMap();renderStored();drafts("hosts","host-drafts");drafts("stories","story-drafts");
+
+
+renderAccount();account.init();

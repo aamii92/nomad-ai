@@ -11,7 +11,7 @@
 <header class="header"><div class="header-inner">
 <a class="brand" href="/" aria-label="Nexus AI нүүр"><img class="brand-mark" src="/icons/icon-192.png" alt="" width="43" height="43"><span><strong>Nexus <span class="brand-accent">AI</span></strong><small>Нүүдлийн соёлын аялал</small></span></a>
 <nav aria-label="Үндсэн цэс"><a href="#experiences">Аяллууд</a><a href="#knowledge">Өв соёл</a><a href="#planner">AI төлөвлөгч</a></nav>
-<div class="header-controls"><button type="button" class="language" id="language" aria-label="English">EN</button><a class="header-action" href="#saved-trips">♡ <span>Хадгалсан</span> <span id="favorite-count" class="count" hidden></span></a></div>
+<div class="header-controls"><button type="button" class="language" id="language" aria-label="English">EN</button><a class="header-action" href="#saved-trips">♡ <span>Миний аялал</span> <span id="favorite-count" class="count" hidden></span></a><button id="account-button" class="language" type="button">Нэвтрэх</button></div>
 </div></header>
 <main>
 <section class="hero" aria-labelledby="hero-title"><div class="hero-content">
@@ -21,7 +21,7 @@
 <div class="hero-actions"><a href="#experiences" class="btn primary">Аяллууд үзэх <span aria-hidden="true">↗</span></a><a href="#planner" class="btn glass">✳ AI-аар төлөвлөх</a></div>
 </div><div class="hero-caption">Монголын тал нутаг · Дүрслэх зорилгоор үүсгэсэн зураг</div></section>
 <div class="container intro-strip"><div><span class="dot"></span><strong>Өрхөд боломж</strong><small>Орон нутгийн орлогыг дэмжих</small></div><div><span class="dot"></span><strong>Өв соёлыг өвлүүлэх</strong><small>Мэдлэгийг хүндэтгэн хадгалах</small></div><div><span class="dot"></span><strong>Хариуцлагатай аялал</strong><small>Байгаль, нутгийн иргэдийг хүндэтгэх</small></div></div>
-<div class="container demo-note" role="note"><strong>Туршилтын загвар</strong><span>Аяллууд нь жишээ хөтөлбөр. Бодит захиалга авахгүй; ноорог, хадгалсан мэдээлэл зөвхөн энэ төхөөрөмжид үлдэнэ.</span><span id="network" class="net" role="status">Холболт шалгаж байна</span></div>
+<div class="container demo-note" role="note"><strong>Туршилтын загвар</strong><span>Аяллууд нь жишээ хөтөлбөр. Бодит захиалга авахгүй; ноорог энэ төхөөрөмжид үлдэнэ. Хувийн аяллыг хадгалахад нэвтрэх шаардлагатай.</span><span id="network" class="net" role="status">Холболт шалгаж байна</span></div>
 <section id="experiences" class="container section">
 <div class="section-head"><div><p class="section-label">ТАНЫ АЯЛАЛ</p><h2>Нутгийн ахуйг нээх</h2><p>Өөрийн сонирхолд тохирох соёлын туршлагыг сонгоорой.</p></div><a class="text-link" href="#host-form">Малчин өрх үү? Санал нэмэх →</a></div>
 <div class="map-card">
@@ -32,12 +32,13 @@
 <div class="filters"><label>Аймаг<select id="region"><option value="all">Бүх аймаг</option></select></label><label>Туршлагын төрөл<select id="type"></select></label><label>Хайлт<input id="search" placeholder="Ааруул, гэр, эсгий…" type="search"></label><button type="button" class="reset" id="reset-filters">Шүүлт цэвэрлэх</button></div>
 <div class="result-info"><span id="result-count" aria-live="polite"></span></div>
 <div id="experience-list" class="experience-grid"></div><div class="pagination"><button id="show-more" type="button" class="btn outline" hidden>Цааш үзэх</button></div>
-<div id="saved-trips" class="saved-area"><div><h3>Хадгалсан аяллууд</h3><p id="saved" aria-live="polite">Хадгалсан аялал алга.</p></div><a class="text-link" href="#planner">Аяллаа төлөвлөх →</a></div>
+<div id="saved-trips" class="saved-area"><div><h3>Миний аялал</h3><p id="saved" aria-live="polite">Хадгалсан аялал алга.</p></div><button id="saved-login" type="button" class="btn solid">Нэвтрэх</button><a class="text-link" href="#planner">Аяллаа төлөвлөх →</a></div>
+<div id="my-trips" class="my-trips" aria-live="polite"></div>
 <details class="accordion" id="host-form"><summary><span>Малчин өрхийн аяллын санал бүртгэх</span><small>Ноорог · нийтэд илгээхгүй</small></summary><form id="host"><div class="form-grid"><label>Аймаг<select name="region" required></select></label><label>Аяллын нэр<input name="title" required maxlength="80" placeholder="Жишээ: Ааруул хийх"></label><label>Үйл ажиллагаа<select name="type" required></select></label></div><label>Тайлбар<textarea name="detail" required maxlength="300" rows="3"></textarea></label><label class="check"><input type="checkbox" required> Энэ мэдээллийг өөрийн зөвшөөрлөөр ноорог болгон хадгална.</label><button class="btn solid">Ноорог хадгалах</button><p class="status" id="host-status" role="status"></p></form><div id="host-drafts"></div></details>
 </section>
 <section id="planner" class="planner-section"><div class="container planner-layout">
 <div class="planner-intro"><p class="section-label">✳ NEXUS AI</p><h2>Таны аяллын<br>ухаалаг туслах.</h2><p>Хаашаа, хэд хоног явах, юу сонирхож байгаагаа сонгоход аяллын жишээ хөтөлбөрийг санал болгоно.</p><div class="planner-tip"><strong>Байгальд ээлтэй сонголт</strong><p>Анхаарах шаардлагатай нөхцөлд гадаах үйл ажиллагааг хасаж санал болгоно.</p></div></div>
-<div class="planner-card"><h3>Аялал төлөвлөх</h3><form id="plan"><div class="form-grid two"><label>Аймаг<select name="region" required></select></label><label>Хоног<select name="days"><option>1</option><option>2</option><option selected>3</option></select></label><label>Сонирхол<select name="interest"></select></label><label>Нөхцөл (өөрийн үнэлгээ)<select name="conditions"><option value="unknown">Тодорхойгүй</option><option value="normal">Хэвийн</option><option value="caution">Анхаарах шаардлагатай</option></select></label></div><p class="note">Шинэ цаг агаар, гангийн нөхцөл автоматаар шалгагдаагүй. Аяллын өмнө албан ёсны мэдээ, замын байдал, өрхийн зөвшөөрлийг шалгаарай.</p><button class="btn solid wide" id="generate">✳ Төлөвлөгөө гаргах</button><p class="status" id="plan-status" role="status"></p></form><div id="plan-result" aria-live="polite"></div><button id="save-plan" class="btn outline" hidden>Төлөвлөгөөг офлайн хадгалах</button><div id="stored-plan"></div></div>
+<div class="planner-card"><h3>Аялал төлөвлөх</h3><form id="plan"><div class="form-grid two"><label>Аймаг<select name="region" required></select></label><label>Хоног<select name="days"><option>1</option><option>2</option><option selected>3</option></select></label><label>Сонирхол<select name="interest"></select></label><label>Нөхцөл (өөрийн үнэлгээ)<select name="conditions"><option value="unknown">Тодорхойгүй</option><option value="normal">Хэвийн</option><option value="caution">Анхаарах шаардлагатай</option></select></label></div><p class="note">Шинэ цаг агаар, гангийн нөхцөл автоматаар шалгагдаагүй. Аяллын өмнө албан ёсны мэдээ, замын байдал, өрхийн зөвшөөрлийг шалгаарай.</p><button class="btn solid wide" id="generate">✳ Төлөвлөгөө гаргах</button><p class="status" id="plan-status" role="status"></p></form><div id="plan-result" aria-live="polite"></div><button id="save-plan" class="btn outline" hidden>Төлөвлөгөө хадгалах</button><div id="stored-plan"></div></div>
 </div></section>
 <section id="knowledge" class="container section"><div class="section-head"><div><p class="section-label">ҮЕ ДАМЖСАН ӨВ</p><h2>Нүүдэлчдийн мэдлэгийн сан</h2><p>Ахуй, ёс заншил, байгальтай харилцах уламжлалт мэдлэг.</p></div><label class="knowledge-search">Өв соёл хайх<input id="knowledge-search" type="search" placeholder="Улирал, ноос, ёс…"></label></div>
 <p class="note">Танин мэдэхүйн жишээ тэмдэглэлүүдийг өв тээгч, судлаачаар нягтлах шаардлагатай.</p><div id="knowledge-list" class="knowledge-grid"></div>
@@ -45,5 +46,32 @@
 </section>
 </main>
 <footer><div class="container footer-inner"><div><strong>Nexus AI</strong><p>Нүүдлийн соёлыг хүндэтгэж, орон нутгийг дэмжинэ.</p></div><div><a href="#experiences">Аяллууд</a><a href="#planner">AI төлөвлөгч</a><a href="#knowledge">Өв соёл</a></div><button id="install" class="btn outline" hidden>Апп суулгах</button></div><div class="container footer-bottom">Nexus AI · Нийгмийн инновацийн уралдаан 2026 · Туршилтын MVP</div></footer>
+<dialog id="account-dialog" class="account-dialog" aria-labelledby="account-title">
+  <div class="account-top"><h2 id="account-title">Nexus AI</h2><button class="language" id="account-close" type="button" aria-label="Хаах">×</button></div>
+  <p id="account-status" class="status" role="status"></p>
+  <div id="login-pane">
+    <p>Аяллаа сонгож, хувийн бүртгэлдээ хадгалаарай.</p>
+    <button class="btn outline wide" type="button" id="google-login">Google-ээр нэвтрэх</button>
+    <form id="login-form">
+      <label>Имэйл<input name="email" type="email" autocomplete="email" required></label>
+      <label>Нууц үг<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+      <button class="btn solid wide" id="email-submit">Нэвтрэх</button>
+    </form>
+    <button class="btn outline wide" type="button" id="auth-mode">Бүртгүүлэх</button>
+  </div>
+  <div id="profile-pane" hidden>
+    <p id="profile-email"></p>
+    <form id="profile-form">
+      <label>Нэр<input name="display_name" maxlength="80" autocomplete="name"></label>
+      <label>Улс<input name="country" maxlength="80" autocomplete="country-name"></label>
+      <label>Хэл<select name="language"><option value="mn">Монгол</option><option value="en">English</option></select></label>
+      <label>Сонирхол<select name="interest"></select></label>
+      <button class="btn solid wide">Профайл хадгалах</button>
+    </form>
+    <button class="btn outline wide" type="button" id="logout">Гарах</button>
+  </div>
+</dialog>
+<script defer src="/vendor/supabase.js"></script>
 <script type="module" src="/app.mjs"></script>
 </body></html>
+
