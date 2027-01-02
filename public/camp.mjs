@@ -67,8 +67,8 @@ export function camp(lang){
      landscape(stage,pins,t('Эргүүлэх|Rotate'));rotate=stage.querySelector('.orbit');stage.classList.add('ready');
    }).catch(()=>{stage.remove();hero.querySelector('.hero-content>p:not(.eyebrow)').textContent=t('Доорх дасгалуудаас сонгож тоглоорой.|Select a lesson below to play.');});
  }
- hero.querySelector('h1').innerHTML=t('Нүүдэлчний<br><em>нэг өдөр</em>|A day on<br><em>the steppe</em>');
- hero.querySelector('.hero-content>p:not(.eyebrow)').textContent=t('Гэрт зочилж, хонь хариулж, хээ оёж суръя. Хот айлыг чирж эргүүлээд гэр эсвэл сүргээ сонгоорой.|Visit a ger, tend sheep and stitch a motif. Drag to explore the camp or pick a lesson.');
+ hero.querySelector('h1').innerHTML=t('Нүүдэлчний <em>нэг өдөр</em>|A day on <em>the steppe</em>');
+ hero.querySelector('.hero-content>p:not(.eyebrow)').textContent=t('Гэрийн хаалгыг нээж зочлоорой. Эсвэл хонио тууж хотлуулъя.|Step inside a ger or guide the flock home.');
  if(!stage.isConnected)hero.querySelector('.hero-content>p:not(.eyebrow)').textContent=t('Доорх дасгалуудаас сонгож тоглоорой.|Select a lesson below to play.');
  if(rotate)rotate.textContent='⟳ '+t('Эргүүлэх|Rotate');
  pins[0].textContent=t('＋ Гэрт орох|＋ Visit ger');pins[1].textContent=t('＋ Хонинд явах|＋ Herd sheep');
