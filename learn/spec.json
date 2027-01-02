@@ -1,0 +1,9 @@
+{
+  "units":"metres, Y up, +Z south, +X east",
+  "material":{"roughness":0.91,"metalness":0,"flatShading":true},
+  "palette":{"felt":"#fff7e6","grass":"#99bc71","wood":"#a35732","pine":"#347762","trim":"#167078","paint":"#c14c24","gold":"#ffbc4a","leather":"#452e28"},
+  "nomad":{"height":1.86,"deel":"#156883","sash":"#ef9b34","boots":"#392929","hat":"#ae4124","skin":"#cc8355","headRadius":0.235},
+  "ger":{"radius":2.3,"wall":1.52,"roof":0.87,"crown":0.59,"rafters":24},
+  "horse":{"coat":"#aa5633","mane":"#402820","saddle":"#b52f21","withers":1.38},
+  "sheep":{"fleece":"#fff7df","face":"#493933","shoulder":0.64,"count":6}
+}

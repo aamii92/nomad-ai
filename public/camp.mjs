@@ -75,7 +75,7 @@ export function camp(lang){
  const actions=hero.querySelector('.hero-actions');
  const start=btn('',()=>play(Math.max(0,lessons.findIndex((_,i)=>!done.includes(i)))),'btn primary');
  const trips=node('a',t('21 аймаг ↗|21 provinces ↗'),'btn glass');trips.href='#experiences';
- actions.replaceChildren(start,trips);progress();
+ const learn=node('a',t('Монгол ахуй · 3D|3D lessons'),'btn glass');learn.href='/learn.html';actions.replaceChildren(start,trips,learn);progress();
 }
 function play(id,context=''){
  if(id===0||id===2){
