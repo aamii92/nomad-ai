@@ -1,3 +1,4 @@
+import {camp, practice} from "./camp.mjs";
 import {regions,provinces,regionName,interests,interestsEn,experiences,knowledge,filterExperiences,candidatesFor,makePlan} from "./catalog.mjs";
 import {translate,knowledgeEn} from "./i18n.mjs";
 import {outline} from "./map-outline.mjs";
@@ -29,7 +30,7 @@ while(walker.nextNode()){const node=walker.currentNode;if(node.nodeValue.trim()&
 const staticAttrs=[...document.querySelectorAll("[placeholder],[aria-label]")].flatMap(node=>["placeholder","aria-label"].filter(a=>node.hasAttribute(a)).map(a=>[node,a,node.getAttribute(a)]));
 function replaceOptions(select,values){const previous=select.value;select.replaceChildren();options(select,values);if(values.some(([v])=>v===previous))select.value=previous;}
 function translateStatic(){
-  document.documentElement.lang=lang;document.title=tr("Nexus AI — Нүүдлийн соёлын аялал","Nexus AI — Nomadic cultural travel");
+  document.documentElement.lang=lang;camp(lang);document.title=tr("Nexus AI — Нүүдлийн соёлын аялал","Nexus AI — Nomadic cultural travel");
   for(const [node,original] of staticNodes)if(node.isConnected)node.nodeValue=original.replace(original.trim(),t(original.trim()));
   for(const [node,attr,value] of staticAttrs)if(node.isConnected)node.setAttribute(attr,t(value));
   $("language").textContent=tr("EN","MN");$("language").setAttribute("aria-label",tr("Switch to English","Монгол хэл рүү шилжих"));
@@ -105,7 +106,7 @@ function renderExperiences(){
     favorite.setAttribute("aria-label",activityTitle(e)+" "+t(active?"хадгалсан жагсаалтаас хасах":"хадгалах"));
     favorite.dataset.favorite=e.id;
     footer.append(favorite,el("span",t(e.indoor?"Дотор үйл ажиллагаа":"Гадаа үйл ажиллагаа"),"condition"));
-    content.append(footer);
+    content.append(footer,practice(e));
     card.append(top,content);list.append(card);
   }
   $("show-more").hidden=matches.length<=visibleLimit;
@@ -126,7 +127,7 @@ function renderKnowledge(){
     const [titleEn,textEn]=knowledgeEn[i];if(!(k.title+" "+k.text+" "+titleEn+" "+textEn).toLocaleLowerCase("mn").includes(q))continue;
     const card=el("article",null,"knowledge-card"),icon=el("span",symbols[k.type],"type-icon");
     icon.setAttribute("aria-hidden","true");
-    card.append(icon,el("span",category(k.type),"category"),el("h3",tr(k.title,titleEn)),el("p",tr(k.text,textEn)));list.append(card);
+    card.append(icon,el("span",category(k.type),"category"),el("h3",tr(k.title,titleEn)),el("p",tr(k.text,textEn)),practice(k,i));list.append(card);
   }
   if(!list.children.length)list.append(el("p",t("Тохирох мэдлэг олдсонгүй.")));
 }
