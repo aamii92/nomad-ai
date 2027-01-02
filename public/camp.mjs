@@ -78,11 +78,38 @@ export function camp(lang){
  actions.replaceChildren(start,trips);progress();
 }
 function play(id,context=''){
+ if(id===0||id===2){
+   dialog.classList.add('live');
+   dialog.setAttribute('aria-label',t(lessons[id][0]));
+   dialog.removeAttribute('aria-labelledby');
+   const root=node('div','','world');
+   const close=btn('×',()=>dialog.close(),'leave');
+   close.setAttribute('aria-label',t('Хаах|Close'));
+   dialog.replaceChildren(root,close);
+   if(!dialog.open)dialog.showModal();
+   document.body.classList.add('playing');
+   let dispose;
+   function restore(){
+     dispose?.();
+     dialog.classList.remove('live');document.body.classList.remove('playing');
+     dialog.setAttribute('aria-labelledby','lessonTitle');dialog.removeAttribute('aria-label');
+     dialog.removeEventListener('close',restore);
+   }
+   dialog.addEventListener('close',restore);
+   import('./live.mjs').then(({live})=>{
+     if(dialog.open&&root.isConnected)dispose=live(root,id===2,t,()=>{
+       restore();
+       dialog.replaceChildren(close,header,title,meter,prompt,area,status);finish();
+     });
+   }).catch(()=>{root.textContent=t('3D орчин ачаалсангүй. WebGL идэвхтэй хөтчөөр нээнэ үү.|Please enable WebGL to explore the 3D scene.');});
+ }
+
  let current=1;
  const l=lessons[id],title=node('h2',t(l[0])),status=node('p','','feedback'),area=node('div','','options');
  title.id='lessonTitle';status.setAttribute('role','status');
  const header=node('small',(context?context+' · ':'')+t('ДАСГАЛ |LESSON ')+(id+1)+' / '+lessons.length);
  const prompt=node('p'),meter=node('progress');meter.max=4;meter.value=0;
+ if(id===0||id===2)return;
  dialog.replaceChildren(btn('×',()=>dialog.close(),'leave'),header,title,meter,prompt,area,status);
  dialog.firstChild.setAttribute('aria-label',t('Хаах|Close'));
  if(!dialog.open)dialog.showModal();
@@ -94,16 +121,14 @@ function play(id,context=''){
    prompt.textContent='✓ '+t('Амжилттай дууслаа!|Lesson complete!')+'  '+done.length+'/'+lessons.length;
    status.textContent=t(l[4])+(saved?'':t(' Ахиц хадгалагдсангүй.| Progress could not be saved.'));
    const next=lessons.findIndex((_,i)=>i>id&&!done.includes(i));
-   const n=next<0?lessons.findIndex((_,i)=>!done.includes(i)):next;
+   const n=id===0&&!done.includes(2)?2:next<0?lessons.findIndex((_,i)=>!done.includes(i)):next;
    area.replaceChildren(btn(n<0?t('Хот айлдаа буцах|Return to camp'):t('Дараах дасгал · |Next · ')+t(lessons[n][0]),()=>n<0?dialog.close():play(n),'btn primary'),btn(t('Дахин тоглох|Play again'),()=>play(id,context)));
    area.firstChild.focus();
  }
  function challenge(){
-   const sew=id===3;
-   prompt.textContent=sew?t('Дугаарын дагуу хатгаж хээгээ гүйцээгээрэй.|Stitch through the numbers in order.'):t('Ногоон бэлчээрээр хонио хотонд хүргээрэй. Голыг гүүрээр гатална.|Lead the sheep over grass and cross the river at the bridge.');
+   prompt.textContent=t('Дугаарын дагуу хатгаж хээгээ гүйцээгээрэй.|Stitch through the numbers in order.');
    area.replaceChildren();status.textContent='';
-   const board=node('div','',sew?'stitch':'pasture');area.append(board);
-   if(sew){
+   const board=node('div','','stitch');area.append(board);
      const pts=[[12,50],[31,19],[50,50],[69,81],[88,50],[69,19],[50,28],[31,81],[12,77]];
      let k=0;
      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -117,22 +142,8 @@ function play(id,context=''){
          if(k===pts.length)area.append(btn(t('Утсаа бэхлэх|Tie off the thread'),finish,'btn primary'));
        });b.style.left=x+'%';b.style.top=y+'%';board.append(b);
      });
-   }else{
-     let pos=20;
-     const river=[2,7,17,22],rock=[6,16,18,14];
-     const tiles=Array.from({length:25},(_,i)=>btn('',()=>{
-       if(Math.abs(i%5-pos%5)+Math.abs(Math.floor(i/5)-Math.floor(pos/5))!==1||river.includes(i)||rock.includes(i)){
-         status.textContent=t('Зэргэлдээх өвс эсвэл гүүр дээр дар.|Choose neighbouring grass or the bridge.');return;
-       }
-       pos=i;status.textContent='';paint();if(i===4)finish();
-     }));
-     function paint(){tiles.forEach((b,i)=>{
-       b.textContent=i===pos?'🐑':i===4?'🛖':river.includes(i)?'🌊':rock.includes(i)?'🪨':i===12?'🌉':'🌿';
-       b.className=river.includes(i)?'water':i===pos?'sheep':'';
-     })}
-     board.append(...tiles);paint();
-   }
  }
+ if(id===3){challenge();return}
  const order=[[2,3,1],[3,1,2],[3,2,1],[2,1,3]][Math.floor(Math.random()*4)];
 
  prompt.textContent=t('Энэ жишээнд юуны өмнө юу хийх вэ? Үйлдлүүдийг дарааллаар сонгоорой.|Choose the actions in order. What comes first?');
@@ -141,7 +152,7 @@ function play(id,context=''){
      if(i!==current){status.textContent=t('Арай болоогүй. Эхлээд |Not yet. First try “')+t(l[current])+(en?'”.':' хэрэгтэй.');return}
      b.disabled=true;b.textContent='✓ '+current+' · '+t(l[i]);meter.value=current++;
      prompt.textContent=t('Одоо яах вэ?|What comes next?');status.textContent=t('Зөв!|Correct!');
-     if(current===4)(id===2||id===3)?challenge():finish();
+     if(current===4)finish();
    });area.append(b);
  }
 }

@@ -1,5 +1,5 @@
-const CACHE="nomad-shell-v3-steppe-1";
-const SHELL=["/three.mjs","/valley.mjs","/camp.mjs","/camp.css","/","/index.html","/styles.css","/app.mjs","/catalog.mjs","/provinces.mjs","/i18n.mjs","/map-outline.mjs","/assets/steppe.webp","/manifest.webmanifest","/icons/icon-192.png","/icons/icon-512.png","/icons/maskable-512.png","/icons/apple-touch-icon.png"];
+const CACHE="nomad-shell-v3-steppe-2";
+const SHELL=["/live.mjs","/flock.mjs","/three.mjs","/valley.mjs","/camp.mjs","/camp.css","/","/index.html","/styles.css","/app.mjs","/catalog.mjs","/provinces.mjs","/i18n.mjs","/map-outline.mjs","/assets/steppe.webp","/manifest.webmanifest","/icons/icon-192.png","/icons/icon-512.png","/icons/maskable-512.png","/icons/apple-touch-icon.png"];
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(SHELL.map(url=>new Request(url,{cache:"reload"})));await self.skipWaiting();})());
 });

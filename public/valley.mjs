@@ -120,6 +120,7 @@ export function landscape(host, pins, label) {
   const targets=[new T.Vector3(1.3,2.7,0),new T.Vector3(-.68,1,3)];
   function draw(ms){
     cancelAnimationFrame(frame);
+    if(document.body.classList.contains("playing")){frame=requestAnimationFrame(draw);return}
     if(!reduced.matches && ms>0 && ms-(draw.last||0)<33 && active){frame=requestAnimationFrame(draw);return}
     draw.last=ms;
     const t=reduced.matches?0:ms*.001;
